@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Artistas — CERAMES</title>
+    <meta name="description"
+        content="Encontre ceramistas capixabas por região e serviço. Conecte-se com os mestres do barro do Espírito Santo." />
+    <link rel="stylesheet" href="index.css" />
+    <style>
+        /* ── Layout ─────────────────────────────── */
+        body {
+            background: var(--color-bg);
+        }
+
+        .directory-layout {
+            display: flex;
+            min-height: calc(100vh - 68px);
+        }
+
+        /* ── Sidebar ─────────────────────────────── */
+        .sidebar {
+            width: 280px;
+            flex-shrink: 0;
+            background: var(--color-surface);
+            border-right: 1px solid var(--color-border);
+            padding: 32px 24px;
+            position: sticky;
+            top: 68px;
+            height: calc(100vh - 68px);
+            overflow-y: auto;
+        }
+
+        .sidebar-logo {
+            font-family: var(--font-serif);
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 32px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-group {
+            margin-bottom: 32px;
+        }
+
+        .filter-group-title {
+            font-family: var(--font-serif);
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--color-text);
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .filter-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+        }
+
+        .filter-option input[type="checkbox"] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--color-border);
+            border-radius: 4px;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .filter-option input[type="checkbox"]:checked {
+            background: var(--color-primary);
+            border-color: var(--color-primary);
+        }
+
+        .filter-option input[type="checkbox"]:checked::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 5px;
+            width: 5px;
+            height: 9px;
+            border: 2px solid #fff;
+            border-top: none;
+            border-left: none;
+            transform: rotate(45deg);
+        }
+
+        .filter-option label {
+            font-size: 14px;
+            color: var(--color-text);
+            cursor: pointer;
+        }
+
+        .filter-count {
+            margin-left: auto;
+            font-size: 11px;
+            color: var(--color-muted);
+            background: var(--color-bg);
+            padding: 1px 7px;
+            border-radius: 10px;
+        }
+
+        /* ── Main Content ────────────────────────── */
+        .directory-main {
+            flex: 1;
+            padding: 40px 48px;
+            max-width: 1100px;
+        }
+
+        .directory-header {
+            margin-bottom: 36px;
+        }
+
+        .directory-header h1 {
+            font-size: 36px;
+            margin-bottom: 6px;
+        }
+
+        .directory-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .results-count {
+            font-size: 14px;
+            color: var(--color-muted);
+        }
+
+        .results-count strong {
+            color: var(--color-primary);
+        }
+
+        /* ── Artist Grid ─────────────────────────── */
+        .artists-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .artist-card {
+            background: var(--color-surface);
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .artist-card:hover {
+            box-shadow: var(--shadow-md);
+            transform: translateY(-4px);
+        }
+
+        .artist-card-img-wrap {
+            position: relative;
+            height: 180px;
+            overflow: hidden;
+        }
+
+        .artist-card-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        .artist-card:hover .artist-card-img {
+            transform: scale(1.08);
+        }
+
+        .artist-avatar {
+            position: absolute;
+            bottom: -22px;
+            left: 20px;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 3px solid #fff;
+            object-fit: cover;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .artist-card-body {
+            padding: 36px 20px 20px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .artist-card-name {
+            font-family: var(--font-serif);
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--color-text);
+            margin-bottom: 4px;
+        }
+
+        .artist-card-specialty {
+            font-size: 13px;
+            color: var(--color-muted);
+            margin-bottom: 12px;
+        }
+
+        .artist-card-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 16px;
+            flex: 1;
+        }
+
+        .artist-card-action {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            text-align: center;
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-btn);
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--color-text);
+            background: transparent;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: var(--font-sans);
+        }
+
+        .artist-card-action:hover {
+            background: var(--color-accent);
+            border-color: var(--color-accent);
+            color: var(--color-primary);
+        }
+
+        /* ── Empty State ─────────────────────────── */
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 80px 0;
+            display: none;
+        }
+
+        .empty-state .empty-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .empty-state h3 {
+            font-size: 22px;
+            margin-bottom: 8px;
+            color: var(--color-text);
+        }
+
+        .empty-state p {
+            color: var(--color-muted);
+            font-size: 14px;
+        }
+
+        /* ── Profile Modal ────────────────────────── */
+        .profile-modal-content {
+            position: relative;
+        }
+
+        .profile-hero {
+            height: 200px;
+            background: var(--color-accent);
+            overflow: hidden;
+        }
+
+        .profile-hero img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .profile-body {
+            padding: 32px;
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: flex-end;
+            gap: 20px;
+            margin-top: -48px;
+            margin-bottom: 24px;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 4px solid #fff;
+            object-fit: cover;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            flex-shrink: 0;
+        }
+
+        .profile-info {
+            padding-bottom: 4px;
+        }
+
+        .profile-info h2 {
+            font-size: 26px;
+            margin-bottom: 4px;
+        }
+
+        .profile-info p {
+            font-size: 14px;
+            color: var(--color-muted);
+        }
+
+        .profile-bio {
+            font-size: 15px;
+            color: var(--color-muted);
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+
+        .profile-services {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 24px;
+        }
+
+        .profile-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-whatsapp {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #25D366;
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: var(--radius-btn);
+            font-size: 14px;
+            font-weight: 500;
+            text-decoration: none;
+            transition: background 0.2s, transform 0.2s;
+        }
+
+        .btn-whatsapp:hover {
+            background: #1DAA52;
+            transform: translateY(-1px);
+        }
+
+        /* ── Mobile Filter Button ────────────────── */
+        .mobile-filter-btn {
+            display: none;
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 50;
+            background: var(--color-primary);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius-btn);
+            padding: 14px 32px;
+            font-family: var(--font-sans);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(192, 108, 71, 0.45);
+        }
+
+        @media (max-width: 900px) {
+            .sidebar {
+                display: none;
+            }
+
+            .directory-main {
+                padding: 28px 24px;
+            }
+
+            .artists-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .mobile-filter-btn {
+                display: block;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .artists-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Mobile Filter Panel */
+        .mobile-filter-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.45);
+            z-index: 200;
+            backdrop-filter: blur(2px);
+        }
+
+        .mobile-filter-panel {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--color-surface);
+            border-radius: 20px 20px 0 0;
+            padding: 0;
+            z-index: 201;
+            transform: translateY(100%);
+            transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+            max-height: 85vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .mobile-filter-panel.open {
+            transform: translateY(0);
+        }
+
+        .mobile-filter-overlay.open {
+            display: block;
+        }
+
+        .mobile-filter-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 24px 16px;
+            border-bottom: 1px solid var(--color-border);
+            flex-shrink: 0;
+        }
+
+        .mobile-filter-header h3 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .mobile-filter-close {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--color-accent);
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mobile-filter-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+        }
+
+        .mobile-filter-footer {
+            display: flex;
+            gap: 12px;
+            padding: 16px 24px;
+            padding-bottom: max(16px, env(safe-area-inset-bottom));
+            border-top: 1px solid var(--color-border);
+            flex-shrink: 0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ═══ NAVBAR ═══════════════════════════════ -->
+    <nav class="navbar">
+        <a href="index.html" class="navbar-logo">🏺 <span>CERAMES</span></a>
+        <ul class="navbar-links">
+            <li><a href="index.html">Início</a></li>
+            <li><a href="artistas.html" class="active">Artistas</a></li>
+            <li><a href="eventos.html">Eventos</a></li>
+            <li><a href="sobre.html">Sobre</a></li>
+        </ul>
+        <div class="navbar-actions">
+            <a href="admin.html" class="btn btn-ghost btn-sm">ENTRAR</a>
+        </div>
+    </nav>
+
+    <div class="directory-layout">
+
+        <!-- ═══ SIDEBAR ═══════════════════════════ -->
+        <aside class="sidebar">
+            <div class="sidebar-logo">🏺 CERAMES</div>
+
+            <div class="filter-group">
+                <h3 class="filter-group-title">Região</h3>
+                <label class="filter-option">
+                    <input type="checkbox" class="filter-checkbox" data-filter="regiao" data-value="grande-vitoria"
+                        checked />
+                    <span class="filter-label">Grande Vitória</span>
+                    <span class="filter-count">18</span>
+                </label>
+                <label class="filter-option">
+                    <input type="checkbox" class="filter-checkbox" data-filter="regiao" data-value="montanhas"
+                        checked />
+                    <span class="filter-label">Montanhas</span>
+                    <span class="filter-count">8</span>
+                </label>
+                <label class="filter-option">
+                    <input type="checkbox" class="filter-checkbox" data-filter="regiao" data-value="litoral-sul"
+                        checked />
+                    <span class="filter-label">Litoral Sul</span>
+                    <span class="filter-count">10</span>
+                </label>
+                <label class="filter-option">
+                    <input type="checkbox" class="filter-checkbox" data-filter="regiao" data-value="norte" checked />
+                    <span class="filter-label">Norte</span>
+                    <span class="filter-count">6</span>
+                </label>
+            </div>
+
+            <div class="filter-group">
+                <h3 class="filter-group-title">Serviços</h3>
+                <label class="filter-option">
+                    <input type="checkbox" class="filter-checkbox" data-filter="servico" data-value="torno" checked />
+                    <span class="filter-label">Torno</span>
+                </label>
+                <label class="filter-option">
+                    <input type="checkbox" class="filter-checkbox" data-filter="servico" data-value="mao-livre"
+                        checked />
+                    <span class="filter-label">Mão livre</span>
+                </label>
+                <label class="filter-option">
+                    <input type="checkbox" class="filter-checkbox" data-filter="servico" data-value="aulas" checked />
+                    <span class="filter-label">Aulas</span>
+                </label>
+                <label class="filter-option">
+                    <input type="checkbox" class="filter-checkbox" data-filter="servico" data-value="encomendas"
+                        checked />
+                    <span class="filter-label">Encomendas</span>
+                </label>
+                <label class="filter-option">
+                    <input type="checkbox" class="filter-checkbox" data-filter="servico" data-value="queima" checked />
+                    <span class="filter-label">Queima</span>
+                </label>
+                <label class="filter-option">
+                    <input type="checkbox" class="filter-checkbox" data-filter="servico" data-value="workshops"
+                        checked />
+                    <span class="filter-label">Workshops</span>
+                </label>
+            </div>
+        </aside>
+
+
+        <!-- ═══ MAIN ═══════════════════════════════ -->
+        <main class="directory-main">
+            <div class="directory-header">
+                <h1>Nossos Associados</h1>
+                <div class="directory-meta">
+                    <p class="results-count">
+                        <strong id="results-count">6</strong> artistas encontrados
+                    </p>
+                </div>
+            </div>
+
+            <div class="artists-grid" id="artists-grid">
+                <!-- Cards rendered by JS -->
+                <div class="empty-state" id="empty-state">
+                    <div class="empty-icon">🏺</div>
+                    <h3>Nenhum artista encontrado</h3>
+                    <p>Tente remover alguns filtros para ver mais resultados.</p>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <button class="mobile-filter-btn" onclick="openMobileFilters()" aria-label="Abrir filtros">
+        ⛙ Filtrar
+    </button>
+
+    <!-- ═══ MOBILE FILTER PANEL ════════════════ -->
+    <div class="mobile-filter-overlay" id="mobile-filter-overlay" onclick="closeMobileFilters()"></div>
+    <aside class="mobile-filter-panel" id="mobile-filter-panel" aria-label="Painel de filtros">
+        <div class="mobile-filter-header">
+            <h3>Filtros</h3>
+            <button class="mobile-filter-close" onclick="closeMobileFilters()">✕</button>
+        </div>
+        <div class="mobile-filter-body">
+            <div class="filter-group">
+                <h3 class="filter-group-title">Região</h3>
+                <label class="filter-option"><input type="checkbox" class="filter-checkbox" data-filter="regiao"
+                        data-value="grande-vitoria" checked /><span class="filter-label">Grande Vitória</span><span
+                        class="filter-count">18</span></label>
+                <label class="filter-option"><input type="checkbox" class="filter-checkbox" data-filter="regiao"
+                        data-value="montanhas" checked /><span class="filter-label">Montanhas</span><span
+                        class="filter-count">8</span></label>
+                <label class="filter-option"><input type="checkbox" class="filter-checkbox" data-filter="regiao"
+                        data-value="litoral-sul" checked /><span class="filter-label">Litoral Sul</span><span
+                        class="filter-count">10</span></label>
+                <label class="filter-option"><input type="checkbox" class="filter-checkbox" data-filter="regiao"
+                        data-value="norte" checked /><span class="filter-label">Norte do ES</span><span
+                        class="filter-count">6</span></label>
+            </div>
+            <div class="filter-group">
+                <h3 class="filter-group-title">Serviços</h3>
+                <label class="filter-option"><input type="checkbox" class="filter-checkbox" data-filter="servico"
+                        data-value="torno" checked /><span class="filter-label">Torno</span><span
+                        class="filter-count">22</span></label>
+                <label class="filter-option"><input type="checkbox" class="filter-checkbox" data-filter="servico"
+                        data-value="mao-livre" checked /><span class="filter-label">Mão livre</span><span
+                        class="filter-count">31</span></label>
+                <label class="filter-option"><input type="checkbox" class="filter-checkbox" data-filter="servico"
+                        data-value="escultura" checked /><span class="filter-label">Escultura</span><span
+                        class="filter-count">14</span></label>
+                <label class="filter-option"><input type="checkbox" class="filter-checkbox" data-filter="servico"
+                        data-value="workshops" checked /><span class="filter-label">Workshops</span><span
+                        class="filter-count">18</span></label>
+                <label class="filter-option"><input type="checkbox" class="filter-checkbox" data-filter="servico"
+                        data-value="encomendas" checked /><span class="filter-label">Encomendas</span><span
+                        class="filter-count">29</span></label>
+            </div>
+        </div>
+        <div class="mobile-filter-footer">
+            <button class="btn btn-primary" style="flex:1" onclick="applyMobileFilters()">Aplicar Filtros</button>
+            <button class="btn btn-ghost" onclick="resetMobileFilters()">Limpar</button>
+        </div>
+    </aside>
+
+    <!-- ═══ PROFILE MODAL ════════════════════════ -->
+    <div class="modal-overlay" id="profile-modal" onclick="closeModal(event)">
+        <div class="modal profile-modal-content" id="modal-content">
+            <button class="modal-close" onclick="closeProfileModal()">✕</button>
+            <div class="profile-hero">
+                <img id="modal-artwork" src="" alt="Obra" />
+            </div>
+            <div class="profile-body">
+                <div class="profile-header">
+                    <img id="modal-avatar" src="" alt="" class="profile-avatar" />
+                    <div class="profile-info">
+                        <h2 id="modal-name"></h2>
+                        <p id="modal-location"></p>
+                    </div>
+                </div>
+                <p class="profile-bio" id="modal-bio"></p>
+                <div class="profile-services" id="modal-services"></div>
+                <div class="profile-actions">
+                    <a id="modal-whatsapp" href="#" class="btn-whatsapp" target="_blank">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                            <path
+                                d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+                        </svg>
+                        Contato via WhatsApp
+                    </a>
+                    <button class="btn btn-ghost btn-sm" onclick="closeProfileModal()">Fechar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ── Artist Data ───────────────────────────────
+        const artists = [
+            {
+                id: 1,
+                name: "Maria Silva",
+                location: "Vila Velha · Grande Vitória",
+                specialty: "Especialista em torno",
+                regiao: "grande-vitoria",
+                servicos: ["torno", "encomendas", "workshops"],
+                bio: "Com mais de 15 anos de experiência, Maria transformou sua paixão pelo torno em arte de alto nível. Suas peças carregam a tradição da cerâmica capixaba com um toque contemporâneo único.",
+                img: "https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=600&q=80&auto=format&fit=crop",
+                avatar: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=200&q=80&auto=format&fit=crop&crop=face",
+                phone: "5527999990001"
+            },
+            {
+                id: 2,
+                name: "João Souza",
+                location: "Serra · Grande Vitória",
+                specialty: "Cerâmica utilitária",
+                regiao: "grande-vitoria",
+                servicos: ["aulas", "encomendas", "queima"],
+                bio: "João é referência em cerâmica utilitária no Espírito Santo. Seu atelier em Serra recebe estudantes de todo o estado para workshops de argila e torno.",
+                img: "https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?w=600&q=80&auto=format&fit=crop",
+                avatar: "https://images.unsplash.com/photo-1568602471122-7832951cc4c5?w=200&q=80&auto=format&fit=crop&crop=face",
+                phone: "5527999990002"
+            },
+            {
+                id: 3,
+                name: "Ana Costa",
+                location: "Domingos Martins · Montanhas",
+                specialty: "Cerâmica decorativa",
+                regiao: "montanhas",
+                servicos: ["mao-livre", "aulas", "workshops"],
+                bio: "Nascida nas montanhas do Espírito Santo, Ana transforma a argila local em peças decorativas vibrantes. Seu trabalho é influenciado pela flora e fauna da Mata Atlântica.",
+                img: "https://images.unsplash.com/photo-1655968693543-84e21eb9ce63?w=600&q=80&auto=format&fit=crop",
+                avatar: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&q=80&auto=format&fit=crop&crop=face",
+                phone: "5527999990003"
+            },
+            {
+                id: 4,
+                name: "Roberto Mendes",
+                location: "Guarapari · Litoral Sul",
+                specialty: "Esculturas e instalações",
+                regiao: "litoral-sul",
+                servicos: ["encomendas"],
+                bio: "Roberto cria esculturas em grande escala inspiradas nas formas marítimas do litoral capixaba. Suas instalações já foram exibidas em museus de São Paulo e Rio de Janeiro.",
+                img: "https://images.unsplash.com/photo-1474540412665-1cdae210ae6b?w=600&q=80&auto=format&fit=crop",
+                avatar: "https://images.unsplash.com/photo-1560250097-0b93528c311a?w=200&q=80&auto=format&fit=crop&crop=face",
+                phone: "5527999990004"
+            },
+            {
+                id: 5,
+                name: "Pedro Alencar",
+                location: "Linhares · Norte",
+                specialty: "Cerâmica indígena",
+                regiao: "norte",
+                servicos: ["aulas", "queima", "workshops"],
+                bio: "Pedro preserva e recria técnicas cerâmicas das comunidades indígenas do norte do ES. Seu trabalho é um elo vivo entre a ancestralidade e a contemporaneidade.",
+                img: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80&auto=format&fit=crop",
+                avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&q=80&auto=format&fit=crop&crop=face",
+                phone: "5527999990005"
+            },
+            {
+                id: 6,
+                name: "Carla Vieira",
+                location: "Itapemirim · Litoral Sul",
+                specialty: "Porcelana artística",
+                regiao: "litoral-sul",
+                servicos: ["mao-livre", "encomendas", "aulas"],
+                bio: "Especialista em porcelana de alta temperatura, Carla cria peças delicadas que dialogam com a paisagem costeira do sul capixaba. Suas xícaras e vasos são colecionados em todo o Brasil.",
+                img: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80&auto=format&fit=crop",
+                avatar: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?w=200&q=80&auto=format&fit=crop&crop=face",
+                phone: "5527999990006"
+            }
+        ];
+
+        const servicoLabels = { torno: "Torno", "mao-livre": "Mão livre", aulas: "Aulas", encomendas: "Encomendas", queima: "Queima", workshops: "Workshops" };
+        const regiaoLabels = { "grande-vitoria": "Grande Vitória", montanhas: "Montanhas", "litoral-sul": "Litoral Sul", norte: "Norte" };
+
+        // ── Render Cards ──────────────────────────────
+        function renderCards(list) {
+            const grid = document.getElementById('artists-grid');
+            const empty = document.getElementById('empty-state');
+            const counter = document.getElementById('results-count');
+
+            // Remove all cards (keep empty state)
+            grid.querySelectorAll('.artist-card').forEach(c => c.remove());
+
+            counter.textContent = list.length;
+
+            if (list.length === 0) {
+                empty.style.display = 'block';
+                return;
+            }
+            empty.style.display = 'none';
+
+            list.forEach(artist => {
+                const card = document.createElement('article');
+                card.className = 'artist-card';
+                card.setAttribute('data-id', artist.id);
+                card.innerHTML = `
+          <div class="artist-card-img-wrap">
+            <img class="artist-card-img" src="${artist.img}" alt="Obra de ${artist.name}" loading="lazy" />
+            <img class="artist-avatar" src="${artist.avatar}" alt="${artist.name}" />
+          </div>
+          <div class="artist-card-body">
+            <div class="artist-card-name">${artist.name}</div>
+            <div class="artist-card-specialty">${artist.specialty}</div>
+            <div class="artist-card-tags">
+              <span class="badge">${regiaoLabels[artist.regiao]}</span>
+              ${artist.servicos.slice(0, 2).map(s => `<span class="badge">${servicoLabels[s]}</span>`).join('')}
+            </div>
+            <button class="artist-card-action" onclick="openProfile(${artist.id}, event)">Ver Perfil</button>
+          </div>
+        `;
+                grid.insertBefore(card, empty);
+            });
+        }
+
+        // ── Filter Logic ──────────────────────────────
+        function applyFilters() {
+            const checkboxes = document.querySelectorAll('.filter-checkbox');
+            const activeRegioes = new Set();
+            const activeServicos = new Set();
+
+            checkboxes.forEach(cb => {
+                if (cb.checked) {
+                    if (cb.dataset.filter === 'regiao') activeRegioes.add(cb.dataset.value);
+                    if (cb.dataset.filter === 'servico') activeServicos.add(cb.dataset.value);
+                }
+            });
+
+            const filtered = artists.filter(a => {
+                const matchRegiao = activeRegioes.size === 0 || activeRegioes.has(a.regiao);
+                const matchServico = activeServicos.size === 0 || a.servicos.some(s => activeServicos.has(s));
+                return matchRegiao && matchServico;
+            });
+
+            renderCards(filtered);
+        }
+
+        document.querySelectorAll('.filter-checkbox').forEach(cb => {
+            cb.addEventListener('change', applyFilters);
+        });
+
+        // Initial render
+        renderCards(artists);
+
+        // ── Profile Modal ─────────────────────────────
+        function openProfile(id, event) {
+            event && event.stopPropagation();
+            const artist = artists.find(a => a.id === id);
+            if (!artist) return;
+
+            document.getElementById('modal-artwork').src = artist.img;
+            document.getElementById('modal-avatar').src = artist.avatar;
+            document.getElementById('modal-name').textContent = artist.name;
+            document.getElementById('modal-location').textContent = artist.location + ' · ' + artist.specialty;
+            document.getElementById('modal-bio').textContent = artist.bio;
+            document.getElementById('modal-whatsapp').href = `https://wa.me/${artist.phone}?text=Olá%20${encodeURIComponent(artist.name)}%2C%20encontrei%20seu%20perfil%20no%20CERAMES!`;
+
+            const servicesEl = document.getElementById('modal-services');
+            servicesEl.innerHTML = artist.servicos.map(s => `<span class="badge">${servicoLabels[s]}</span>`).join('');
+
+            document.getElementById('profile-modal').classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profile-modal').classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        function closeModal(e) {
+            if (e.target === document.getElementById('profile-modal')) closeProfileModal();
+        }
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                closeProfileModal();
+                closeMobileFilters();
+            }
+        });
+
+        // Mobile Filter Panel
+        function openMobileFilters() {
+            document.getElementById('mobile-filter-overlay').classList.add('open');
+            document.getElementById('mobile-filter-panel').classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeMobileFilters() {
+            document.getElementById('mobile-filter-overlay').classList.remove('open');
+            document.getElementById('mobile-filter-panel').classList.remove('open');
+            document.body.style.overflow = '';
+        }
+        function applyMobileFilters() {
+            // Sync panel checkboxes to sidebar checkboxes and trigger filter
+            const panelChecks = document.querySelectorAll('#mobile-filter-panel .filter-checkbox');
+            panelChecks.forEach(pc => {
+                const corresponding = document.querySelector(
+                    `.sidebar .filter-checkbox[data-filter="${pc.dataset.filter}"][data-value="${pc.dataset.value}"]`
+                );
+                if (corresponding) corresponding.checked = pc.checked;
+            });
+            filterArtists();
+            closeMobileFilters();
+        }
+        function resetMobileFilters() {
+            document.querySelectorAll('#mobile-filter-panel .filter-checkbox').forEach(c => c.checked = true);
+        }
+    </script>
+
+</body>
+
+</html>

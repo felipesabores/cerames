@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CERAMES — Cerâmica Capixaba: Tradição e Arte</title>
+  <meta name="description"
+    content="Galeria digital e hub comunitário conectando artistas ceramistas capixabas com colecionadores e estudantes." />
+  <link rel="stylesheet" href="index.css" />
+  <style>
+    /* ── Hero ────────────────────────────────── */
+    .hero {
+      position: relative;
+      height: 100vh;
+      min-height: 640px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background-image: url('https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?w=1600&q=80&auto=format&fit=crop');
+      background-size: cover;
+      background-position: center;
+      transform: scale(1.03);
+      transition: transform 8s ease-out;
+    }
+
+    .hero.loaded .hero-bg {
+      transform: scale(1);
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.15) 0%, rgba(0, 0, 0, 0.42) 60%, rgba(0, 0, 0, 0.6) 100%);
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      color: #fff;
+      padding: 0 24px;
+      max-width: 800px;
+    }
+
+    .hero-eyebrow {
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.7);
+      margin-bottom: 20px;
+    }
+
+    .hero-title {
+      font-family: var(--font-serif);
+      font-size: clamp(40px, 6vw, 64px);
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.1;
+      margin-bottom: 20px;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(16px, 2vw, 20px);
+      color: rgba(255, 255, 255, 0.88);
+      font-weight: 400;
+      margin-bottom: 40px;
+      line-height: 1.6;
+    }
+
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--color-primary);
+      color: #fff;
+      padding: 16px 40px;
+      border-radius: var(--radius-btn);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transition: var(--transition);
+      box-shadow: 0 4px 20px rgba(192, 108, 71, 0.4);
+    }
+
+    .hero-cta:hover {
+      background: var(--color-primary-dark);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 30px rgba(192, 108, 71, 0.5);
+    }
+
+    .hero-cta svg {
+      transition: transform 0.3s;
+    }
+
+    .hero-cta:hover svg {
+      transform: translateX(4px);
+    }
+
+    .hero-scroll-hint {
+      position: absolute;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .scroll-line {
+      width: 1px;
+      height: 40px;
+      background: rgba(255, 255, 255, 0.3);
+      animation: scroll-pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes scroll-pulse {
+
+      0%,
+      100% {
+        opacity: 0.3;
+        transform: scaleY(1);
+      }
+
+      50% {
+        opacity: 1;
+        transform: scaleY(0.6);
+      }
+    }
+
+    /* ── Highlights Grid ─────────────────────── */
+    .highlights {
+      padding: 80px 0;
+    }
+
+    .highlights-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 40px;
+    }
+
+    .highlights-header h2 {
+      font-size: 32px;
+    }
+
+    .see-all {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--color-primary);
+      transition: gap 0.2s;
+    }
+
+    .see-all:hover {
+      gap: 10px;
+    }
+
+    .highlights-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+    }
+
+    /* Card: Event */
+    .card-event {
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card-event-date {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .event-day {
+      font-family: var(--font-serif);
+      font-size: 56px;
+      font-weight: 700;
+      color: var(--color-primary);
+      line-height: 1;
+    }
+
+    .event-month {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-muted);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .card-event h3 {
+      font-size: 20px;
+      margin-bottom: 4px;
+    }
+
+    .card-event p {
+      font-size: 14px;
+      color: var(--color-muted);
+      line-height: 1.6;
+      flex: 1;
+    }
+
+    .card-event-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-primary);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      transition: gap 0.2s;
+    }
+
+    .card-event-link:hover {
+      gap: 10px;
+    }
+
+    /* Card: Clipping */
+    .card-clipping {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-clipping-img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-clipping-body {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .card-clipping-source {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--color-muted);
+    }
+
+    .card-clipping h3 {
+      font-size: 19px;
+      line-height: 1.3;
+    }
+
+    .card-clipping-link {
+      margin-top: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-primary);
+      transition: gap 0.2s;
+    }
+
+    .card-clipping-link:hover {
+      gap: 10px;
+    }
+
+    /* Card: Featured Artist */
+    .card-artist {
+      padding: 28px;
+    }
+
+    .card-artist-header {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin-bottom: 16px;
+    }
+
+    .artist-avatar-lg {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--color-accent);
+      flex-shrink: 0;
+    }
+
+    .card-artist-info h3 {
+      font-size: 22px;
+      margin-bottom: 4px;
+    }
+
+    .card-artist-info p {
+      font-size: 14px;
+      color: var(--color-muted);
+    }
+
+    .card-artist-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 24px;
+    }
+
+    .card-artist-quote {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 15px;
+      color: var(--color-muted);
+      border-left: 3px solid var(--color-accent);
+      padding-left: 14px;
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+
+    /* ── Newsletter ──────────────────────────── */
+    .newsletter-section {
+      background: var(--color-text);
+      padding: 80px 0;
+    }
+
+    .newsletter-inner {
+      max-width: 560px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .newsletter-section h2 {
+      color: #fff;
+      font-size: 32px;
+      margin-bottom: 12px;
+    }
+
+    .newsletter-section p {
+      color: rgba(255, 255, 255, 0.65);
+      font-size: 15px;
+      margin-bottom: 32px;
+      line-height: 1.6;
+    }
+
+    .newsletter-form {
+      display: flex;
+      gap: 0;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: var(--radius-btn);
+      padding: 6px;
+    }
+
+    .newsletter-form input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      padding: 10px 20px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      color: #fff;
+      outline: none;
+    }
+
+    .newsletter-form input::placeholder {
+      color: rgba(255, 255, 255, 0.4);
+    }
+
+    .newsletter-form button {
+      flex-shrink: 0;
+      background: var(--color-primary);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-btn);
+      padding: 10px 24px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .newsletter-form button:hover {
+      background: var(--color-primary-dark);
+    }
+
+    /* ── Numbers Strip ───────────────────────── */
+    .numbers-strip {
+      background: var(--color-accent);
+      padding: 48px 0;
+    }
+
+    .numbers-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+      text-align: center;
+    }
+
+    .number-item h3 {
+      font-size: 48px;
+      color: var(--color-primary);
+      font-weight: 700;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .number-item p {
+      font-size: 14px;
+      color: #6B5C51;
+      font-weight: 500;
+    }
+
+    @media (max-width: 900px) {
+      .highlights-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .hero-title {
+        font-size: 36px;
+      }
+
+      .numbers-grid {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ═══ NAVBAR ═══════════════════════════════ -->
+  <nav class="navbar" id="navbar">
+    <a href="index.html" class="navbar-logo">
+      🏺 <span>CERAMES</span>
+    </a>
+    <ul class="navbar-links">
+      <li><a href="index.html" class="active">Início</a></li>
+      <li><a href="artistas.html">Artistas</a></li>
+      <li><a href="eventos.html">Eventos</a></li>
+      <li><a href="sobre.html">Sobre</a></li>
+    </ul>
+    <div class="navbar-actions">
+      <a href="admin.html" class="btn btn-ghost btn-sm">ENTRAR</a>
+    </div>
+  </nav>
+
+  <!-- ═══ HERO ══════════════════════════════════ -->
+  <section class="hero" id="hero">
+    <div class="hero-bg" id="hero-bg"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <p class="hero-eyebrow">Associação de Ceramistas do Espírito Santo</p>
+      <h1 class="hero-title">Cerâmica Capixaba:<br>Tradição e Arte</h1>
+      <p class="hero-subtitle">
+        Onde encontrar peças com design personalizado e alma.<br>
+        Conecte-se diretamente com os mestres do barro.
+      </p>
+      <a href="artistas.html" class="hero-cta" id="cta-btn">
+        Conhecer Artistas
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12h14M12 5l7 7-7 7" />
+        </svg>
+      </a>
+    </div>
+    <div class="hero-scroll-hint">
+      <div class="scroll-line"></div>
+      <span>Rolar</span>
+    </div>
+  </section>
+
+  <!-- ═══ NUMBERS STRIP ════════════════════════ -->
+  <div class="numbers-strip">
+    <div class="container">
+      <div class="numbers-grid">
+        <div class="number-item">
+          <h3>42+</h3>
+          <p>Artistas Associados</p>
+        </div>
+        <div class="number-item">
+          <h3>12</h3>
+          <p>Municípios do ES</p>
+        </div>
+        <div class="number-item">
+          <h3>8</h3>
+          <p>Anos de Associação</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ HIGHLIGHTS GRID ════════════════════╗ -->
+  <section class="highlights" id="destaques">
+    <div class="container">
+      <div class="highlights-header">
+        <h2>O que está acontecendo</h2>
+        <a href="eventos.html" class="see-all">
+          Ver tudo
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M12 5l7 7-7 7" />
+          </svg>
+        </a>
+      </div>
+
+      <div class="highlights-grid">
+
+        <!-- Card 1: Próximo Evento -->
+        <article class="card card-event">
+          <div class="card-event-date">
+            <span class="event-day">12</span>
+            <span class="event-month">Nov</span>
+          </div>
+          <div>
+            <h3>Feira de Arte da Prainha</h3>
+            <p>Um encontro de ceramistas, música ao vivo e gastronomia local no coração histórico de Vila Velha.</p>
+          </div>
+          <a href="eventos.html" class="card-event-link">
+            Ver detalhes
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14M12 5l7 7-7 7" />
+            </svg>
+          </a>
+        </article>
+
+        <!-- Card 2: Clipping -->
+        <article class="card card-clipping">
+          <img src="https://images.unsplash.com/photo-1493106819501-66d381c466f1?w=800&q=80&auto=format&fit=crop"
+            alt="Cerâmica Capixaba em exposição nacional" class="card-clipping-img" />
+          <div class="card-clipping-body">
+            <span class="card-clipping-source">Gazeta Online</span>
+            <h3>Cerâmica Capixaba ganha destaque em exposição nacional</h3>
+            <p style="font-size:14px;color:var(--color-muted);line-height:1.6;flex:1">Artistas do Espírito Santo levaram
+              suas obras ao Museu do Artesanato Brasileiro em São Paulo.</p>
+            <a href="https://www.gazetaonline.com.br" target="_blank" rel="noopener" class="card-clipping-link">
+              Ler matéria completa
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </a>
+          </div>
+        </article>
+
+        <!-- Card 3: Artista em Destaque -->
+        <article class="card card-artist">
+          <div class="card-artist-header">
+            <img
+              src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=200&q=80&auto=format&fit=crop&crop=face"
+              alt="Maria Silva" class="artist-avatar-lg" />
+            <div class="card-artist-info">
+              <h3>Maria Silva</h3>
+              <p>Vila Velha · Especialista em torno</p>
+            </div>
+          </div>
+          <div class="card-artist-tags">
+            <span class="badge">Encomendas</span>
+            <span class="badge">Workshops</span>
+            <span class="badge">Vila Velha</span>
+          </div>
+          <blockquote class="card-artist-quote">
+            "Cada peça carrega a memória das mãos que a moldaram e a alma da terra capixaba."
+          </blockquote>
+          <a href="artistas.html" class="btn btn-outline btn-sm" style="width:100%;justify-content:center">
+            Ver Perfil
+          </a>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ NEWSLETTER ════════════════════════════ -->
+  <section class="newsletter-section">
+    <div class="newsletter-inner">
+      <h2>Junte-se à nossa comunidade</h2>
+      <p>Receba novidades sobre workshops, feiras e novos artistas diretamente no seu e-mail.</p>
+      <form class="newsletter-form" id="newsletter-form" onsubmit="handleNewsletter(event)">
+        <input type="email" id="newsletter-email" placeholder="seu@email.com" required autocomplete="email" />
+        <button type="submit">Inscrever</button>
+      </form>
+      <p id="newsletter-msg" style="margin-top:16px;font-size:14px;color:rgba(255,255,255,0.6);display:none"></p>
+    </div>
+  </section>
+
+  <!-- ═══ FOOTER ════════════════════════════════ -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-logo">🏺 CERAMES</div>
+      <ul class="footer-links">
+        <li><a href="sobre.html#termos">Termos</a></li>
+        <li><a href="sobre.html#privacidade">Privacidade</a></li>
+        <li><a href="contato.html">Contato</a></li>
+      </ul>
+      <p class="footer-copy">© 2024 CERAMES · Espírito Santo, Brasil</p>
+    </div>
+  </footer>
+
+  <script>
+    // Hero image load effect
+    const hero = document.getElementById('hero');
+    setTimeout(() => hero.classList.add('loaded'), 100);
+
+    // Navbar scroll effect
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.style.boxShadow = window.scrollY > 20
+        ? '0 2px 16px rgba(0,0,0,0.08)'
+        : 'none';
+    });
+
+    // Newsletter form
+    function handleNewsletter(e) {
+      e.preventDefault();
+      const email = document.getElementById('newsletter-email').value;
+      const msg = document.getElementById('newsletter-msg');
+      msg.textContent = `Obrigado! ${email} foi adicionado à nossa lista. ✓`;
+      msg.style.display = 'block';
+      msg.style.color = '#7DD3A8';
+      e.target.reset();
+    }
+  </script>
+
+</body>
+
+</html>
